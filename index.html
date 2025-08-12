@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>修真职场录 - 完整功能系统</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  
+  <!-- 配置Tailwind自定义颜色和字体 -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            // 主色调：采用更醒目的紫色与金色搭配，提升高级感
+            primary: '#7C3AED', // 深紫色
+            secondary: '#F59E0B', // 金色
+            accent: '#EC4899', // 亮粉色
+            // 修仙等级颜色 - 更鲜明的配色
+            qi: '#3B82F6',       // 炼气期 - 明亮蓝
+            foundation: '#10B981', // 筑基期 - 翠绿
+            core: '#F59E0B',     // 结丹期 - 金色
+            infant: '#EF4444',   // 元婴期 - 鲜红
+            spirit: '#8B5CF6',   // 化神期 - 亮紫
+            void: '#1F2937',     // 炼虚期 - 深灰
+            unity: '#0EA5E9',    // 合体期 - 天蓝
+            mahayana: '#7C3AED', // 大乘期 - 深紫
+            trueImmortal: '#FBBF24', // 真仙境 - 琥珀金
+            goldenImmortal: '#F59E0B', // 金仙境 - 亮金
+            taiyi: '#EA580C',    // 太乙境 - 橙红
+            daluo: '#DC2626',    // 大罗境 - 深红
+            dao: '#9333EA',      // 道祖境 - 紫金
+            // 背景色 - 层次感更强
+            dark: {
+              100: '#374151',
+              200: '#1F2937',
+              300: '#111827',
+              400: '#0F172A',
+              500: '#030712'
+            }
+          },
+          fontFamily: {
+            cultivation: ['"Ma Shan Zheng"', '"Noto Serif SC"', 'serif'],
+            sans: ['"Inter"', '"Noto Sans SC"', 'sans-serif']
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'glow': 'glow 2s ease-in-out infinite alternate',
+            'float': 'float 6s ease-in-out infinite',
+            'level-up': 'levelUp 0.6s ease-out forwards',
+            'task-complete': 'taskComplete 0.5s ease-out forwards',
+            'fade-in': 'fadeIn 0.3s ease-out forwards'
+          },
+          keyframes: {
+            glow: {
+              '0%': { 'box-shadow': '0 0 5px rgba(124, 58, 237, 0.5)' },
+              '100%': { 'box-shadow': '0 0 25px rgba(124, 58, 237, 0.8)' }
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' }
+            },
+            levelUp: {
+              '0%': { transform: 'scale(0.8)', opacity: 0 },
+              '50%': { transform: 'scale(1.1)' },
+              '100%': { transform: 'scale(1)', opacity: 1 }
+            },
+            taskComplete: {
+              '0%': { transform: 'translateX(0)' },
+              '50%': { transform: 'translateX(10px)', opacity: 0.7 },
+              '100%': { transform: 'translateX(30px)', opacity: 0 }
+            },
+            fadeIn: {
+              '0%': { opacity: 0 },
+              '100%': { opacity: 1 }
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 0 0 8px rgba(124, 58, 237, 0.6);
+      }
+      .text-shadow-glow {
+        text-shadow: 0 0 15px currentColor;
+      }
+      .bg-gradient-cultivation {
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #111827 100%);
+      }
+      .scrollbar-hidden::-webkit-scrollbar {
+        display: none;
+      }
+      .backdrop-blur {
+        backdrop-filter: blur(8px);
+      }
+      .glass-effect {
+        background: rgba(30, 41, 59, 0.4);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(124, 58, 237, 0.1);
+      }
+    }
+  </style>
+  
+  <!-- 引入中文字体 -->
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-dark-300 text-gray-100 min-h-screen font-sans overflow-x-hidden">
+  <!-- 粒子背景效果 -->
+  <div id="particles-js" class="fixed inset-0 z-0 opacity-30"></div>
+  
+  <!-- 初始设置模态框 -->
+  <div id="setup-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark-400/90 backdrop-blur">
+    <div class="w-full max-w-md bg-dark-200 rounded-xl shadow-2xl overflow-hidden border border-primary/30 animate-float transform transition-all">
+      <div class="bg-gradient-to-r from-primary to-purple-800 p-6 text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://picsum.photos/id/1/800/400')] opacity-10 bg-cover bg-center"></div>
+        <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-cultivation text-white text-shadow-glow relative z-10">开启你的修真职场路</h2>
+        <p class="text-purple-100 mt-2 relative z-10">从入职到道祖，步步为营，证道巅峰</p>
+      </div>
+      
+      <div class="p-6">
+        <form id="setup-form" class="space-y-5">
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">道号 (姓名)</label>
+            <input type="text" id="username" required
+                  class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                  placeholder="请输入你的道号">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">性别</label>
+            <div class="flex space-x-4">
+              <label class="flex items-center cursor-pointer">
+                <input type="radio" name="gender" value="male" checked class="form-radio text-primary focus:ring-primary">
+                <span class="ml-2">男修</span>
+              </label>
+              <label class="flex items-center cursor-pointer">
+                <input type="radio" name="gender" value="female" class="form-radio text-primary focus:ring-primary">
+                <span class="ml-2">女修</span>
+              </label>
+            </div>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">修真门派 (职业类型)</label>
+            <select id="cultivation-type" required
+                  class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+              <option value="sect">宗门 (政企职业者)</option>
+              <option value="free">散修 (自由职业者)</option>
+              <option value="evil">邪修 (无门无派无职业)</option>
+            </select>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">入职日期 (得道之日)</label>
+            <input type="date" id="start-date" required
+                  class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+          </div>
+          
+          <button type="submit" 
+                  class="w-full py-3 bg-primary hover:bg-primary/80 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 group">
+            <span>开始修真之路</span>
+            <i class="fa fa-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主应用容器 -->
+  <div id="app" class="hidden relative z-10">
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-40 glass-effect border-b border-gray-700/50">
+      <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="text-primary text-2xl animate-pulse-slow">
+            <i class="fa fa-book"></i>
+          </div>
+          <h1 class="text-xl font-cultivation text-white">修真职场录</h1>
+        </div>
+        
+        <div class="flex items-center gap-6">
+          <div class="hidden md:flex items-center gap-3">
+            <button id="today-btn" class="px-3 py-1.5 rounded-md bg-primary/20 text-primary hover:bg-primary/30 transition-colors">
+              <i class="fa fa-calendar-o mr-1"></i>今日
+            </button>
+            <button id="planning-btn" class="px-3 py-1.5 rounded-md hover:bg-gray-700/50 transition-colors">
+              <i class="fa fa-map-o mr-1"></i>规划
+            </button>
+            <button id="stats-btn" class="px-3 py-1.5 rounded-md hover:bg-gray-700/50 transition-colors">
+              <i class="fa fa-line-chart mr-1"></i>统计
+            </button>
+          </div>
+          
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <button id="notifications-btn" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-gray-700/50 transition-colors">
+                <i class="fa fa-bell-o"></i>
+                <span class="absolute top-0 right-0 w-2 h-2 bg-accent rounded-full"></span>
+              </button>
+              
+              <!-- 通知下拉框 -->
+              <div id="notifications-dropdown" class="absolute right-0 mt-2 w-80 bg-dark-200 rounded-lg shadow-xl border border-gray-700/50 hidden z-50">
+                <div class="p-3 border-b border-gray-700/50">
+                  <h3 class="font-medium">通知</h3>
+                </div>
+                <div class="max-h-60 overflow-y-auto scrollbar-hidden">
+                  <div class="p-3 border-b border-gray-700/30 hover:bg-dark-300/50 transition-colors">
+                    <p class="text-sm">你有3个任务即将到期</p>
+                    <p class="text-xs text-gray-400 mt-1">10分钟前</p>
+                  </div>
+                  <div class="p-3 border-b border-gray-700/30 hover:bg-dark-300/50 transition-colors">
+                    <p class="text-sm">完成"季度报告"可获得双倍修为</p>
+                    <p class="text-xs text-gray-400 mt-1">1小时前</p>
+                  </div>
+                  <div class="p-3 hover:bg-dark-300/50 transition-colors">
+                    <p class="text-sm">距离筑基期还需380修为</p>
+                    <p class="text-xs text-gray-400 mt-1">昨天</p>
+                  </div>
+                </div>
+                <div class="p-2 text-center border-t border-gray-700/50">
+                  <a href="#" class="text-sm text-primary hover:text-primary/80">查看全部</a>
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+              <div id="avatar" class="w-9 h-9 rounded-full bg-primary/30 flex items-center justify-center font-medium border border-primary/50">
+                <!-- 头像将通过JS设置 -->
+              </div>
+              <span id="user-display-name" class="hidden md:inline font-medium"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主要内容区 -->
+    <main class="container mx-auto px-4 py-6">
+      <!-- 修仙状态卡片 -->
+      <section class="mb-8">
+        <div class="bg-gradient-cultivation rounded-2xl overflow-hidden shadow-xl border border-primary/20 transform hover:scale-[1.01] transition-transform">
+          <div class="p-6 md:p-8">
+            <div class="flex flex-col md:flex-row justify-between gap-6">
+              <!-- 左侧：等级信息 -->
+              <div class="flex-1">
+                <div class="flex items-center gap-3 mb-2">
+                  <div id="level-badge" class="w-10 h-10 rounded-full bg-qi flex items-center justify-center border-2 border-qi/50 animate-pulse-slow">
+                    <i class="fa fa-star text-white text-shadow-glow"></i>
+                  </div>
+                  <h2 class="text-[clamp(1.2rem,2vw,1.8rem)] font-cultivation text-white" id="current-level">炼气期一层</h2>
+                </div>
+                
+                <div class="mb-4">
+                  <div class="flex justify-between text-sm mb-1">
+                    <span>当前修为</span>
+                    <span id="exp-display">120 / 500</span>
+                  </div>
+                  <div class="w-full h-2 bg-gray-700/50 rounded-full overflow-hidden">
+                    <div id="exp-bar" class="h-full bg-qi rounded-full transition-all duration-1000 ease-out" style="width: 24%"></div>
+                  </div>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                  <div class="bg-dark-200/50 p-3 rounded-lg border border-gray-700/50 hover:border-primary/20 transition-all">
+                    <p class="text-gray-400">修真时长</p>
+                    <p class="font-medium" id="cultivation-duration">1年2个月</p>
+                  </div>
+                  <div class="bg-dark-200/50 p-3 rounded-lg border border-gray-700/50 hover:border-primary/20 transition-all">
+                    <p class="text-gray-400">今日完成</p>
+                    <p class="font-medium" id="today-completed">3/8</p>
+                  </div>
+                  <div class="bg-dark-200/50 p-3 rounded-lg border border-gray-700/50 hover:border-primary/20 transition-all">
+                    <p class="text-gray-400">总完成数</p>
+                    <p class="font-medium" id="total-completed">142</p>
+                  </div>
+                  <div class="bg-dark-200/50 p-3 rounded-lg border border-gray-700/50 hover:border-primary/20 transition-all">
+                    <p class="text-gray-400">距离退休</p>
+                    <p class="font-medium" id="retirement-countdown">38年</p>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 右侧：道途进度 -->
+              <div class="md:w-64 lg:w-80">
+                <h3 class="text-center mb-4 font-medium">道途进度</h3>
+                <div class="relative pt-1">
+                  <div class="flex mb-2 items-center justify-between">
+                    <div>
+                      <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-primary bg-primary/10">
+                        从炼气到道祖
+                      </span>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-xs font-semibold inline-block text-primary" id="career-progress-text">
+                        8% 完成
+                      </span>
+                    </div>
+                  </div>
+                  <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-gray-700/50">
+                    <div id="career-progress-bar" style="width: 8%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-gradient-to-r from-qi to-foundation"></div>
+                  </div>
+                </div>
+                
+                <!-- 道途里程碑 -->
+                <div class="relative mt-6">
+                  <div class="absolute left-3 top-0 bottom-0 w-0.5 bg-gray-700/50"></div>
+                  <div class="space-y-4">
+                    <div class="relative pl-10">
+                      <div class="absolute left-0 w-6 h-6 rounded-full bg-qi flex items-center justify-center border-2 border-dark-300">
+                        <i class="fa fa-check text-xs text-white"></i>
+                      </div>
+                      <p class="text-sm font-medium">炼气期</p>
+                      <p class="text-xs text-gray-400">已完成</p>
+                    </div>
+                    <div class="relative pl-10">
+                      <div class="absolute left-0 w-6 h-6 rounded-full bg-foundation/30 flex items-center justify-center border-2 border-dark-300 animate-pulse-slow">
+                      </div>
+                      <p class="text-sm font-medium">筑基期</p>
+                      <p class="text-xs text-gray-400">当前目标</p>
+                    </div>
+                    <div class="relative pl-10">
+                      <div class="absolute left-0 w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center border-2 border-dark-300">
+                      </div>
+                      <p class="text-sm font-medium text-gray-400">结丹期</p>
+                      <p class="text-xs text-gray-500">未来目标</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 任务管理区域 -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 左侧：添加任务 -->
+        <div class="lg:col-span-1">
+          <div class="bg-dark-200 rounded-xl p-5 border border-gray-700/50 h-full transform hover:border-primary/20 transition-all">
+            <h3 class="text-lg font-medium mb-4 flex items-center">
+              <i class="fa fa-plus-circle text-primary mr-2"></i>
+              新增任务
+            </h3>
+            
+            <form id="task-form" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">任务名称</label>
+                <input type="text" id="task-name" required
+                      class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                      placeholder="输入任务名称">
+              </div>
+              
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">任务类型</label>
+                <select id="task-type" 
+                        class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                  <option value="work">宗门任务 (工作)</option>
+                  <option value="practice">修炼 (学习提升)</option>
+                  <option value="life">凡尘俗事 (生活)</option>
+                  <option value="interpersonal">人脉经营 (社交)</option>
+                </select>
+              </div>
+              
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">经验值</label>
+                <input type="number" id="task-exp" min="10" max="500" step="10" value="50"
+                      class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                <p class="text-xs text-gray-400 mt-1">完成后获得的修为点数</p>
+              </div>
+              
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">截止日期</label>
+                <input type="date" id="task-deadline"
+                      class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+              </div>
+              
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">任务描述</label>
+                <textarea id="task-description" rows="3"
+                        class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                        placeholder="添加任务详情..."></textarea>
+              </div>
+              
+              <button type="submit" 
+                      class="w-full py-2.5 bg-primary hover:bg-primary/80 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 group">
+                <span>添加到任务列表</span>
+                <i class="fa fa-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+              </button>
+            </form>
+            
+            <!-- 快捷任务 -->
+            <div class="mt-6">
+              <h4 class="text-sm font-medium text-gray-300 mb-3">快捷任务</h4>
+              <div class="grid grid-cols-2 gap-2">
+                <button class="quick-task-btn py-2 px-3 bg-dark-300 hover:bg-dark-300/80 rounded-lg text-sm border border-gray-700/50 transition-colors hover:border-primary/30" 
+                        data-name="完成项目报告" data-exp="100" data-type="work">
+                  <i class="fa fa-file-text-o text-blue-400 mr-1"></i>项目报告
+                </button>
+                <button class="quick-task-btn py-2 px-3 bg-dark-300 hover:bg-dark-300/80 rounded-lg text-sm border border-gray-700/50 transition-colors hover:border-primary/30" 
+                        data-name="学习新技能" data-exp="80" data-type="practice">
+                  <i class="fa fa-graduation-cap text-green-400 mr-1"></i>学习提升
+                </button>
+                <button class="quick-task-btn py-2 px-3 bg-dark-300 hover:bg-dark-300/80 rounded-lg text-sm border border-gray-700/50 transition-colors hover:border-primary/30" 
+                        data-name="健身锻炼" data-exp="50" data-type="life">
+                  <i class="fa fa-heartbeat text-red-400 mr-1"></i>健身锻炼
+                </button>
+                <button class="quick-task-btn py-2 px-3 bg-dark-300 hover:bg-dark-300/80 rounded-lg text-sm border border-gray-700/50 transition-colors hover:border-primary/30" 
+                        data-name="参加行业会议" data-exp="70" data-type="interpersonal">
+                  <i class="fa fa-users text-purple-400 mr-1"></i>行业会议
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 右侧：任务列表 -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- 待办任务 -->
+          <div class="bg-dark-200 rounded-xl p-5 border border-gray-700/50 transform hover:border-primary/20 transition-all">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg font-medium flex items-center">
+                <i class="fa fa-list-ul text-secondary mr-2"></i>
+                待办任务
+              </h3>
+              <span class="text-sm bg-dark-300 px-2 py-1 rounded-full" id="pending-count">5 项</span>
+            </div>
+            
+            <div class="space-y-3 max-h-[400px] overflow-y-auto scrollbar-hidden pr-2" id="pending-tasks">
+              <!-- 任务项将通过JS动态生成 -->
+            </div>
+            
+            <button id="load-more-pending" class="w-full mt-4 py-2 text-sm text-primary hover:text-primary/80 transition-colors">
+              查看更多 <i class="fa fa-chevron-down ml-1"></i>
+            </button>
+          </div>
+          
+          <!-- 已完成任务 -->
+          <div class="bg-dark-200 rounded-xl p-5 border border-gray-700/50 transform hover:border-primary/20 transition-all">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg font-medium flex items-center">
+                <i class="fa fa-check-square-o text-accent mr-2"></i>
+                已完成任务
+              </h3>
+              <span class="text-sm bg-dark-300 px-2 py-1 rounded-full" id="completed-count">2 项</span>
+            </div>
+            
+            <div class="space-y-3 max-h-[300px] overflow-y-auto scrollbar-hidden pr-2" id="completed-tasks">
+              <!-- 任务项将通过JS动态生成 -->
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- 每日规划与统计 -->
+      <section class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 左侧：每日规划 -->
+        <div class="bg-dark-200 rounded-xl p-5 border border-gray-700/50 transform hover:border-primary/20 transition-all">
+          <h3 class="text-lg font-medium mb-4 flex items-center">
+            <i class="fa fa-calendar text-secondary mr-2"></i>
+            今日规划
+          </h3>
+          
+          <div class="bg-dark-300 rounded-lg p-4 mb-4">
+            <div class="flex justify-between items-center mb-3">
+              <h4 class="font-medium" id="today-date">2023年6月15日 星期四</h4>
+              <span class="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded-full">
+                <i class="fa fa-sun-o mr-1"></i>炼气期
+              </span>
+            </div>
+            
+            <div class="space-y-3" id="daily-schedule">
+              <!-- 日程将通过JS动态生成 -->
+            </div>
+            
+            <button id="add-schedule-btn" class="mt-4 w-full py-2 text-sm border border-dashed border-gray-600 hover:border-primary hover:text-primary rounded-lg transition-colors">
+              <i class="fa fa-plus mr-1"></i> 添加日程
+            </button>
+          </div>
+          
+          <!-- 本周修为统计 -->
+          <div>
+            <h4 class="font-medium mb-3">本周修为统计</h4>
+            <div class="bg-dark-300 rounded-lg p-4">
+              <canvas id="weekly-chart" height="200"></canvas>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 右侧：智能建议 -->
+        <div class="bg-dark-200 rounded-xl p-5 border border-gray-700/50 transform hover:border-primary/20 transition-all">
+          <h3 class="text-lg font-medium mb-4 flex items-center">
+            <i class="fa fa-lightbulb-o text-accent mr-2"></i>
+            修真建议
+          </h3>
+          
+          <div class="bg-gradient-to-br from-primary/10 to-purple-900/10 rounded-xl p-4 border border-primary/20 mb-6 animate-float">
+            <div class="flex items-start gap-3">
+              <div class="text-primary text-xl mt-1">
+                <i class="fa fa-flag"></i>
+              </div>
+              <div>
+                <h4 class="font-medium text-white">近期目标</h4>
+                <p class="text-sm text-gray-300 mt-1">距离筑基期还需380修为，建议本周完成3-5个高经验值任务，可加速突破。</p>
+                <button class="mt-2 text-xs text-primary hover:text-primary/80">
+                  查看推荐任务 <i class="fa fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="space-y-4">
+            <div class="bg-dark-300 rounded-lg p-4 border border-gray-700/50">
+              <h4 class="font-medium flex items-center">
+                <i class="fa fa-trophy text-amber-500 mr-2"></i>
+                本周成就
+              </h4>
+              <div class="mt-3 grid grid-cols-2 gap-3">
+                <div class="flex items-center gap-2 p-2 bg-dark-200/50 rounded hover:border-primary/30 border border-transparent transition-all">
+                  <div class="w-8 h-8 rounded-full bg-green-900/30 flex items-center justify-center text-green-400">
+                    <i class="fa fa-fire"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400">连续修炼</p>
+                    <p class="text-sm font-medium">5天</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 p-2 bg-dark-200/50 rounded hover:border-primary/30 border border-transparent transition-all">
+                  <div class="w-8 h-8 rounded-full bg-blue-900/30 flex items-center justify-center text-blue-400">
+                    <i class="fa fa-tasks"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400">完成任务</p>
+                    <p class="text-sm font-medium">12个</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="bg-dark-300 rounded-lg p-4 border border-gray-700/50">
+              <h4 class="font-medium flex items-center">
+                <i class="fa fa-bolt text-yellow-500 mr-2"></i>
+                快速提升
+              </h4>
+              <ul class="mt-3 space-y-2 text-sm">
+                <li class="flex items-start gap-2 p-2 hover:bg-dark-200/30 rounded transition-colors">
+                  <i class="fa fa-check-circle text-green-500 mt-1"></i>
+                  <span>完成"季度工作总结"可获得150修为，并有机会获得宗门赏识</span>
+                </li>
+                <li class="flex items-start gap-2 p-2 hover:bg-dark-200/30 rounded transition-colors">
+                  <i class="fa fa-check-circle text-green-500 mt-1"></i>
+                  <span>参加周末行业交流会，可积累人脉值并获得100修为</span>
+                </li>
+                <li class="flex items-start gap-2 p-2 hover:bg-dark-200/30 rounded transition-colors">
+                  <i class="fa fa-check-circle text-green-500 mt-1"></i>
+                  <span>完成一项长期拖延的任务，可获得50%额外修为奖励</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-12 py-6 border-t border-gray-800 bg-dark-400/50">
+      <div class="container mx-auto px-4">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+          <div class="mb-4 md:mb-0">
+            <p class="text-sm text-gray-400">© 2023 修真职场录 - 记录你的职业修仙之路</p>
+          </div>
+          <div class="flex gap-4">
+            <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+              <i class="fa fa-question-circle"></i> 帮助
+            </a>
+            <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+              <i class="fa fa-cog"></i> 设置
+            </a>
+            <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+              <i class="fa fa-user-circle-o"></i> 关于
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+  
+  <!-- 任务编辑模态框 -->
+  <div id="task-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-dark-400/90 backdrop-blur">
+    <div class="w-full max-w-md bg-dark-200 rounded-xl shadow-2xl overflow-hidden border border-primary/30 animate-float">
+      <div class="bg-gradient-to-r from-primary to-purple-800 p-4 flex justify-between items-center">
+        <h3 class="text-lg font-cultivation text-white">编辑任务</h3>
+        <button id="close-edit-modal" class="text-white hover:text-gray-200">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="p-5">
+        <form id="edit-task-form" class="space-y-4">
+          <input type="hidden" id="edit-task-id">
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">任务名称</label>
+            <input type="text" id="edit-task-name" required
+                  class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">任务类型</label>
+            <select id="edit-task-type" 
+                    class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+              <option value="work">宗门任务 (工作)</option>
+              <option value="practice">修炼 (学习提升)</option>
+              <option value="life">凡尘俗事 (生活)</option>
+              <option value="interpersonal">人脉经营 (社交)</option>
+            </select>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">经验值</label>
+            <input type="number" id="edit-task-exp" min="10" max="500" step="10"
+                  class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">截止日期</label>
+            <input type="date" id="edit-task-deadline"
+                  class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">任务描述</label>
+            <textarea id="edit-task-description" rows="3"
+                    class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"></textarea>
+          </div>
+          
+          <div class="flex gap-3">
+            <button type="button" id="delete-task-confirm" 
+                    class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-all duration-300">
+              删除任务
+            </button>
+            <button type="submit" 
+                    class="flex-1 py-2.5 bg-primary hover:bg-primary/80 text-white font-medium rounded-lg transition-all duration-300">
+              保存修改
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 添加日程模态框 -->
+  <div id="add-schedule-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-dark-400/90 backdrop-blur">
+    <div class="w-full max-w-md bg-dark-200 rounded-xl shadow-2xl overflow-hidden border border-primary/30 animate-float">
+      <div class="bg-gradient-to-r from-primary to-purple-800 p-4 flex justify-between items-center">
+        <h3 class="text-lg font-cultivation text-white">添加日程</h3>
+        <button id="close-schedule-modal" class="text-white hover:text-gray-200">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="p-5">
+        <form id="add-schedule-form" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">日程名称</label>
+            <input type="text" id="schedule-name" required
+                  class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                  placeholder="输入日程名称">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">时间</label>
+            <input type="time" id="schedule-time" required
+                  class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1">备注</label>
+            <textarea id="schedule-notes" rows="2"
+                    class="w-full px-4 py-2 bg-dark-300 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                    placeholder="添加备注..."></textarea>
+          </div>
+          
+          <button type="submit" 
+                  class="w-full py-2.5 bg-primary hover:bg-primary/80 text-white font-medium rounded-lg transition-all duration-300">
+            添加日程
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 等级提升动画模态框 -->
+  <div id="level-up-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-dark-400/95 backdrop-blur">
+    <div class="text-center max-w-md w-full animate-level-up">
+      <div class="text-[clamp(3rem,10vw,5rem)] text-primary text-shadow-glow mb-4">
+        <i class="fa fa-star"></i>
+      </div>
+      <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-cultivation text-white text-shadow-glow mb-2">境界突破!</h2>
+      <p class="text-[clamp(1.2rem,3vw,2rem)] text-white mb-6" id="level-up-message">恭喜你突破至筑基期!</p>
+      <div class="w-full h-1 bg-gray-700 rounded-full overflow-hidden mb-6">
+        <div class="h-full bg-gradient-to-r from-qi to-foundation rounded-full" style="width: 100%"></div>
+      </div>
+      <button id="level-up-close" class="px-6 py-3 bg-primary hover:bg-primary/80 text-white font-medium rounded-lg transition-all duration-300">
+        继续修炼
+      </button>
+    </div>
+  </div>
+
+  <!-- 粒子效果库 -->
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+  
+  <script>
+    // 初始化粒子背景
+    particlesJS('particles-js', {
+      particles: {
+        number: { value: 80, density: { enable: true, value_area: 800 } },
+        color: { value: "#7C3AED" },
+        shape: { type: "circle" },
+        opacity: { value: 0.2, random: true },
+        size: { value: 3, random: true },
+        line_linked: {
+          enable: true,
+          distance: 150,
+          color: "#7C3AED",
+          opacity: 0.1,
+          width: 1
+        },
+        move: {
+          enable: true,
+          speed: 1,
+          direction: "none",
+          random: true,
+          straight: false,
+          out_mode: "out",
+          bounce: false
+        }
+      },
+      interactivity: {
+        detect_on: "canvas",
+        events: {
+          onhover: { enable: true, mode: "grab" },
+          onclick: { enable: true, mode: "push" },
+          resize: true
+        },
+        modes: {
+          grab: { distance: 140, line_linked: { opacity: 0.3 } },
+          push: { particles_nb: 3 }
+        }
+      },
+      retina_detect: true
+    });
+
+    // 修仙等级数据
+    const cultivationLevels = [
+      { name: "炼气期", color: "qi", expToNext: 500 },
+      { name: "筑基期", color: "foundation", expToNext: 1000 },
+      { name: "结丹期", color: "core", expToNext: 2000 },
+      { name: "元婴期", color: "infant", expToNext: 4000 },
+      { name: "化神期", color: "spirit", expToNext: 8000 },
+      { name: "炼虚期", color: "void", expToNext: 16000 },
+      { name: "合体期", color: "unity", expToNext: 32000 },
+      { name: "大乘期", color: "mahayana", expToNext: 64000 },
+      { name: "真仙境", color: "trueImmortal", expToNext: 128000 },
+      { name: "金仙境", color: "goldenImmortal", expToNext: 256000 },
+      { name: "太乙境", color: "taiyi", expToNext: 512000 },
+      { name: "大罗境", color: "daluo", expToNext: 1024000 },
+      { name: "道祖境", color: "dao", expToNext: 0 }
+    ];
+
+    // 应用状态 - 从本地存储加载或初始化
+    let appState = JSON.parse(localStorage.getItem('cultivationCareerData')) || {
+      user: {
+        name: "",
+        gender: "male",
+        cultivationType: "sect",
+        startDate: null
+      },
+      cultivation: {
+        currentLevel: 0,
+        currentExp: 120,
+        totalExp: 120
+      },
+      tasks: {
+        pending: [
+          { id: 1, name: "完成季度绩效考核报告", type: "work", exp: 100, deadline: new Date().toISOString(), description: "需要汇总本季度团队业绩，分析数据并提出改进建议，周五前提交给部门主管。", completed: false },
+          { id: 2, name: "学习React新特性", type: "practice", exp: 80, deadline: new Date(Date.now() + 86400000).toISOString(), description: "研究React 18的并发特性和自动批处理功能，完成官方文档中的示例练习。", completed: false },
+          { id: 3, name: "与王总进行项目沟通", type: "interpersonal", exp: 120, deadline: new Date(Date.now() + 86400000 * 2).toISOString(), description: "讨论新项目合作细节，准备项目计划书和预算方案，确认合作意向。", completed: false }
+        ],
+        completed: [
+          { id: 4, name: "完成周例会准备", type: "work", exp: 50, deadline: new Date(Date.now() - 86400000).toISOString(), description: "整理本周工作进展，准备会议材料和下周工作计划。", completed: true },
+          { id: 5, name: "阅读《JavaScript高级程序设计》第7章", type: "practice", exp: 40, deadline: new Date(Date.now() - 86400000 * 2).toISOString(), description: "深入理解JavaScript中的面向对象编程概念和实践。", completed: true }
+        ]
+      },
+      schedule: [
+        { id: 1, name: "团队周例会", time: "09:00", notes: "", color: "primary" },
+        { id: 2, name: "编写项目报告", time: "11:00", notes: "", color: "secondary" },
+        { id: 3, name: "与客户沟通需求", time: "14:30", notes: "", color: "accent" },
+        { id: 4, name: "学习React新特性", time: "16:00", notes: "", color: "green-500" },
+        { id: 5, name: "健身锻炼", time: "18:30", notes: "", color: "amber-500" }
+      ]
+    };
+
+    // 保存状态到本地存储
+    const saveState = () => {
+      localStorage.setItem('cultivationCareerData', JSON.stringify(appState));
+    };
+
+    // DOM元素
+    const setupModal = document.getElementById('setup-modal');
+    const setupForm = document.getElementById('setup-form');
+    const app = document.getElementById('app');
+    const usernameInput = document.getElementById('username');
+    const genderInputs = document.querySelectorAll('input[name="gender"]');
+    const cultivationTypeSelect = document.getElementById('cultivation-type');
+    const startDateInput = document.getElementById('start-date');
+    const userDisplayName = document.getElementById('user-display-name');
+    const avatar = document.getElementById('avatar');
+    const currentLevelEl = document.getElementById('current-level');
+    const expBar = document.getElementById('exp-bar');
+    const expDisplay = document.getElementById('exp-display');
+    const levelBadge = document.getElementById('level-badge');
+    const pendingTasksEl = document.getElementById('pending-tasks');
+    const completedTasksEl = document.getElementById('completed-tasks');
+    const pendingCountEl = document.getElementById('pending-count');
+    const completedCountEl = document.getElementById('completed-count');
+    const taskForm = document.getElementById('task-form');
+    const quickTaskBtns = document.querySelectorAll('.quick-task-btn');
+    const levelUpModal = document.getElementById('level-up-modal');
+    const levelUpMessage = document.getElementById('level-up-message');
+    const levelUpClose = document.getElementById('level-up-close');
+    const todayDateEl = document.getElementById('today-date');
+    const dailyScheduleEl = document.getElementById('daily-schedule');
+    const addScheduleBtn = document.getElementById('add-schedule-btn');
+    const addScheduleModal = document.getElementById('add-schedule-modal');
+    const closeScheduleModal = document.getElementById('close-schedule-modal');
+    const addScheduleForm = document.getElementById('add-schedule-form');
+    const taskEditModal = document.getElementById('task-edit-modal');
+    const closeEditModal = document.getElementById('close-edit-modal');
+    const editTaskForm = document.getElementById('edit-task-form');
+    const deleteTaskConfirm = document.getElementById('delete-task-confirm');
+    const notificationsBtn = document.getElementById('notifications-btn');
+    const notificationsDropdown = document.getElementById('notifications-dropdown');
+
+    // 设置今天日期为默认开始日期
+    const today = new Date();
+    const defaultStartDate = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
+    startDateInput.value = defaultStartDate.toISOString().split('T')[0];
+    todayDateEl.textContent = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日 ${['日', '一', '二', '三', '四', '五', '六'][today.getDay()]}`;
+
+    // 初始化周统计图表
+    const initWeeklyChart = () => {
+      const ctx = document.getElementById('weekly-chart').getContext('2d');
+      const weekDays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+      
+      // 确保图表实例已销毁
+      if (window.weeklyChartInstance) {
+        window.weeklyChartInstance.destroy();
+      }
+      
+      window.weeklyChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: weekDays,
+          datasets: [{
+            label: '修为值',
+            data: [40, 80, 60, 120, 50, 0, 0],
+            fill: true,
+            backgroundColor: 'rgba(124, 58, 237, 0.2)',
+            borderColor: 'rgba(124, 58, 237, 1)',
+            tension: 0.4,
+            pointBackgroundColor: 'rgba(124, 58, 237, 1)',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(255, 255, 255, 0.1)'
+              },
+              ticks: {
+                color: 'rgba(255, 255, 255, 0.7)'
+              }
+            },
+            x: {
+              grid: {
+                color: 'rgba(255, 255, 255, 0.1)'
+              },
+              ticks: {
+                color: 'rgba(255, 255, 255, 0.7)'
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            }
+          }
+        }
+      });
+    };
+
+    // 更新经验值显示
+    const updateExpDisplay = () => {
+      const currentLevelData = cultivationLevels[appState.cultivation.currentLevel];
+      const nextLevelData = cultivationLevels[appState.cultivation.currentLevel + 1];
+      
+      if (nextLevelData) {
+        const percentage = Math.min(100, (appState.cultivation.currentExp / nextLevelData.expToNext) * 100);
+        expBar.style.width = `${percentage}%`;
+        expDisplay.textContent = `${appState.cultivation.currentExp} / ${nextLevelData.expToNext}`;
+      } else {
+        expBar.style.width = '100%';
+        expDisplay.textContent = `已达到道祖境`;
+      }
+      
+      // 更新等级显示和样式
+      currentLevelEl.textContent = `${currentLevelData.name}一层`;
+      levelBadge.className = `w-10 h-10 rounded-full bg-${currentLevelData.color} flex items-center justify-center border-2 border-${currentLevelData.color}/50 animate-pulse-slow`;
+      expBar.className = `h-full bg-${currentLevelData.color} rounded-full transition-all duration-1000 ease-out`;
+      
+      // 更新修真时长
+      if (appState.user.startDate) {
+        const startDate = new Date(appState.user.startDate);
+        const now = new Date();
+        const years = now.getFullYear() - startDate.getFullYear();
+        const months = now.getMonth() - startDate.getMonth();
+        document.getElementById('cultivation-duration').textContent = `${years}年${months}个月`;
+      }
+      
+      // 更新总完成数
+      document.getElementById('total-completed').textContent = appState.tasks.completed.length;
+      
+      // 更新今日完成数
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayCompleted = appState.tasks.completed.filter(task => {
+        const taskDate = new Date(task.deadline);
+        taskDate.setHours(0, 0, 0, 0);
+        return taskDate.getTime() === today.getTime();
+      }).length;
+      document.getElementById('today-completed').textContent = `${todayCompleted}/8`;
+      
+      // 保存状态
+      saveState();
+    };
+
+    // 检查是否可以升级
+    const checkLevelUp = () => {
+      const currentLevel = appState.cultivation.currentLevel;
+      const nextLevel = currentLevel + 1;
+      
+      if (nextLevel < cultivationLevels.length) {
+        const requiredExp = cultivationLevels[nextLevel].expToNext;
+        
+        if (appState.cultivation.currentExp >= requiredExp) {
+          // 升级
+          appState.cultivation.currentExp -= requiredExp;
+          appState.cultivation.currentLevel = nextLevel;
+          
+          // 显示升级动画
+          levelUpMessage.textContent = `恭喜你突破至${cultivationLevels[nextLevel].name}!`;
+          levelUpModal.style.display = 'flex';
+          
+          // 递归检查是否可以连续升级
+          checkLevelUp();
+        }
+      }
+      
+      updateExpDisplay();
+    };
+
+    // 渲染任务列表
+    const renderTasks = () => {
+      // 清空列表
+      pendingTasksEl.innerHTML = '';
+      completedTasksEl.innerHTML = '';
+      
+      // 渲染待办任务
+      appState.tasks.pending.forEach(task => {
+        const taskEl = createTaskElement(task);
+        pendingTasksEl.appendChild(taskEl);
+      });
+      
+      // 渲染已完成任务
+      appState.tasks.completed.forEach(task => {
+        const taskEl = createTaskElement(task);
+        completedTasksEl.appendChild(taskEl);
+      });
+      
+      // 更新任务计数
+      pendingCountEl.textContent = `${appState.tasks.pending.length} 项`;
+      completedCountEl.textContent = `${appState.tasks.completed.length} 项`;
+      
+      // 保存状态
+      saveState();
+    };
+
+    // 创建任务元素
+    const createTaskElement = (task) => {
+      const taskTypeLabels = {
+        'work': '宗门任务',
+        'practice': '修炼',
+        'life': '凡尘俗事',
+        'interpersonal': '人脉经营'
+      };
+      
+      const taskTypeColors = {
+        'work': 'blue',
+        'practice': 'green',
+        'life': 'red',
+        'interpersonal': 'purple'
+      };
+      
+      // 格式化日期
+      const taskDate = new Date(task.deadline);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      let dateText, dateClass;
+      const taskDateMidnight = new Date(taskDate);
+      taskDateMidnight.setHours(0, 0, 0, 0);
+      
+      if (taskDateMidnight.getTime() === today.getTime()) {
+        dateText = '今天';
+        dateClass = 'bg-gray-700/50 text-gray-300';
+      } else if (taskDateMidnight.getTime() === today.getTime() + 86400000) {
+        dateText = '明天';
+        dateClass = 'bg-gray-700/50 text-gray-300';
+      } else if (taskDateMidnight.getTime() === today.getTime() + 86400000 * 2) {
+        dateText = '后天';
+        dateClass = 'bg-amber-900/30 text-amber-300';
+      } else if (taskDateMidnight.getTime() < today.getTime()) {
+        dateText = '已过期';
+        dateClass = 'bg-red-900/30 text-red-300';
+      } else {
+        dateText = `${taskDate.getMonth() + 1}月${taskDate.getDate()}日`;
+        dateClass = 'bg-gray-700/50 text-gray-300';
+      }
+      
+      const taskEl = document.createElement('div');
+      taskEl.className = `bg-dark-300 rounded-lg p-4 border border-gray-700/50 ${task.completed ? 'opacity-80' : 'hover:border-primary/30 transition-all'} group animate-fade-in`;
+      taskEl.dataset.id = task.id;
+      
+      taskEl.innerHTML = `
+        <div class="flex justify-between items-start">
+          <div class="flex-1 mr-3">
+            <div class="flex items-start gap-2">
+              <div class="mt-0.5">
+                <input type="checkbox" ${task.completed ? 'checked disabled' : ''} class="task-checkbox w-5 h-5 rounded border-gray-600 text-primary focus:ring-primary" data-id="${task.id}">
+              </div>
+              <div>
+                <h4 class="font-medium ${task.completed ? 'line-through text-gray-400' : ''} task-title">${task.name}</h4>
+                <p class="text-sm ${task.completed ? 'text-gray-500' : 'text-gray-400'} mt-1 line-clamp-2 task-description">${task.description}</p>
+              </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-2 mt-3">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-${taskTypeColors[task.type]}-900/30 text-${taskTypeColors[task.type]}-300${task.completed ? '/70' : ''}">
+                ${taskTypeLabels[task.type]}
+              </span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-900/30 text-green-300${task.completed ? '/70' : ''}">
+                <i class="fa fa-star mr-1"></i>${task.exp} 修为
+              </span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${dateClass}">
+                <i class="${task.completed ? 'fa fa-calendar-check-o' : 'fa fa-calendar-o'} mr-1"></i>${dateText}
+              </span>
+            </div>
+          </div>
+          
+          <div class="opacity-0 group-hover:opacity-100 transition-opacity">
+            ${task.completed ? `
+              <button class="text-gray-500 hover:text-gray-300 task-restore" data-id="${task.id}">
+                <i class="fa fa-undo"></i>
+              </button>
+            ` : `
+              <button class="text-gray-400 hover:text-gray-200 task-edit" data-id="${task.id}">
+                <i class="fa fa-pencil"></i>
+              </button>
+              <button class="text-gray-400 hover:text-red-400 ml-2 task-delete" data-id="${task.id}">
+                <i class="fa fa-trash-o"></i>
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+      
+      return taskEl;
+    };
+
+    // 渲染日程
+    const renderSchedule = () => {
+      dailyScheduleEl.innerHTML = '';
+      
+      // 按时间排序
+      const sortedSchedule = [...appState.schedule].sort((a, b) => {
+        return a.time.localeCompare(b.time);
+      });
+      
+      sortedSchedule.forEach(item => {
+        const scheduleEl = document.createElement('div');
+        scheduleEl.className = `flex items-center p-2 border-l-4 border-${item.color} bg-dark-200/50 rounded hover:shadow-lg hover:shadow-${item.color}/10 transition-all`;
+        scheduleEl.innerHTML = `
+          <span class="text-xs font-medium min-w-[60px]">${item.time}</span>
+          <span class="ml-2 flex-1">${item.name}</span>
+          ${item.notes ? `<span class="text-xs text-gray-400">${item.notes}</span>` : ''}
+          <button class="text-gray-400 hover:text-red-400 ml-2 delete-schedule" data-id="${item.id}">
+            <i class="fa fa-times"></i>
+          </button>
+        `;
+        dailyScheduleEl.appendChild(scheduleEl);
+      });
+      
+      // 保存状态
+      saveState();
+    };
+
+    // 完成任务
+    const completeTask = (taskId) => {
+      const taskIndex = appState.tasks.pending.findIndex(task => task.id === taskId);
+      if (taskIndex !== -1) {
+        const task = appState.tasks.pending.splice(taskIndex, 1)[0];
+        task.completed = true;
+        appState.tasks.completed.unshift(task);
+        
+        // 添加动画效果
+        const taskEl = document.querySelector(`.task-checkbox[data-id="${taskId}"]`).closest('div[data-id]');
+        if (taskEl) {
+          taskEl.classList.add('animate-task-complete');
+          
+          // 动画结束后重新渲染
+          setTimeout(() => {
+            // 增加经验值
+            appState.cultivation.currentExp += task.exp;
+            appState.cultivation.totalExp += task.exp;
+            
+            // 检查升级
+            checkLevelUp();
+            
+            // 重新渲染
+            renderTasks();
+          }, 500);
+        }
+      }
+    };
+
+    // 恢复任务
+    const restoreTask = (taskId) => {
+      const taskIndex = appState.tasks.completed.findIndex(task => task.id === taskId);
+      if (taskIndex !== -1) {
+        const task = appState.tasks.completed.splice(taskIndex, 1)[0];
+        task.completed = false;
+        appState.tasks.pending.push(task);
+        
+        // 减少经验值
+        appState.cultivation.currentExp = Math.max(0, appState.cultivation.currentExp - task.exp);
+        appState.cultivation.totalExp -= task.exp;
+        
+        updateExpDisplay();
+        renderTasks();
+      }
+    };
+
+    // 删除任务
+    const deleteTask = (taskId) => {
+      // 检查任务是否在待办列表中
+      let taskIndex = appState.tasks.pending.findIndex(task => task.id === taskId);
+      if (taskIndex !== -1) {
+        appState.tasks.pending.splice(taskIndex, 1);
+      } else {
+        // 检查任务是否在已完成列表中
+        taskIndex = appState.tasks.completed.findIndex(task => task.id === taskId);
+        if (taskIndex !== -1) {
+          const task = appState.tasks.completed.splice(taskIndex, 1)[0];
+          // 减少经验值
+          appState.cultivation.currentExp = Math.max(0, appState.cultivation.currentExp - task.exp);
+          appState.cultivation.totalExp -= task.exp;
+          updateExpDisplay();
+        }
+      }
+      
+      renderTasks();
+      taskEditModal.classList.remove('flex');
+      taskEditModal.classList.add('hidden');
+    };
+
+    // 编辑任务
+    const editTask = (taskId) => {
+      // 查找任务
+      let task = appState.tasks.pending.find(t => t.id === taskId);
+      if (!task) {
+        task = appState.tasks.completed.find(t => t.id === taskId);
+      }
+      
+      if (task) {
+        // 填充表单
+        document.getElementById('edit-task-id').value = task.id;
+        document.getElementById('edit-task-name').value = task.name;
+        document.getElementById('edit-task-type').value = task.type;
+        document.getElementById('edit-task-exp').value = task.exp;
+        
+        // 格式化日期
+        const date = new Date(task.deadline);
+        const dateString = date.toISOString().split('T')[0];
+        document.getElementById('edit-task-deadline').value = dateString;
+        
+        document.getElementById('edit-task-description').value = task.description || '';
+        
+        // 显示模态框
+        taskEditModal.classList.remove('hidden');
+        taskEditModal.classList.add('flex');
+      }
+    };
+
+    // 保存编辑的任务
+    const saveEditedTask = (taskId, updatedData) => {
+      // 查找任务并更新
+      let task = appState.tasks.pending.find(t => t.id === taskId);
+      if (!task) {
+        task = appState.tasks.completed.find(t => t.id === taskId);
+      }
+      
+      if (task) {
+        // 如果经验值有变化，更新总经验
+        if (task.exp !== updatedData.exp) {
+          const expDiff = updatedData.exp - task.exp;
+          appState.cultivation.totalExp += expDiff;
+          
+          // 如果是已完成任务，也更新当前经验
+          if (task.completed) {
+            appState.cultivation.currentExp = Math.max(0, appState.cultivation.currentExp + expDiff);
+          }
+        }
+        
+        // 更新任务数据
+        task.name = updatedData.name;
+        task.type = updatedData.type;
+        task.exp = updatedData.exp;
+        task.deadline = new Date(updatedData.deadline).toISOString();
+        task.description = updatedData.description;
+        
+        updateExpDisplay();
+        renderTasks();
+        
+        // 关闭模态框
+        taskEditModal.classList.remove('flex');
+        taskEditModal.classList.add('hidden');
+      }
+    };
+
+    // 添加新任务
+    const addTask = (taskData) => {
+      const newId = Math.max(...[...appState.tasks.pending, ...appState.tasks.completed].map(t => t.id), 0) + 1;
+      
+      const newTask = {
+        id: newId,
+        name: taskData.name,
+        type: taskData.type,
+        exp: parseInt(taskData.exp),
+        deadline: taskData.deadline ? new Date(taskData.deadline).toISOString() : new Date().toISOString(),
+        description: taskData.description || '',
+        completed: false
+      };
+      
+      appState.tasks.pending.push(newTask);
+      renderTasks();
+      
+      // 重置表单
+      taskForm.reset();
+    };
+
+    // 添加新日程
+    const addSchedule = (scheduleData) => {
+      const newId = appState.schedule.length > 0 
+        ? Math.max(...appState.schedule.map(s => s.id)) + 1 
+        : 1;
+      
+      // 随机颜色
+      const colors = ['primary', 'secondary', 'accent', 'green-500', 'blue-500', 'purple-500', 'amber-500'];
+      const randomColor = colors[Math.floor(Math.random() * colors.length)];
+      
+      const newSchedule = {
+        id: newId,
+        name: scheduleData.name,
+        time: scheduleData.time,
+        notes: scheduleData.notes || '',
+        color: randomColor
+      };
+      
+      appState.schedule.push(newSchedule);
+      renderSchedule();
+      
+      // 重置表单并关闭模态框
+      addScheduleForm.reset();
+      addScheduleModal.classList.remove('flex');
+      addScheduleModal.classList.add('hidden');
+    };
+
+    // 删除日程
+    const deleteSchedule = (scheduleId) => {
+      appState.schedule = appState.schedule.filter(item => item.id !== scheduleId);
+      renderSchedule();
+    };
+
+    // 事件监听器
+    setupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      // 保存用户信息
+      appState.user.name = usernameInput.value;
+      
+      for (const input of genderInputs) {
+        if (input.checked) {
+          appState.user.gender = input.value;
+          break;
+        }
+      }
+      
+      appState.user.cultivationType = cultivationTypeSelect.value;
+      appState.user.startDate = startDateInput.value;
+      
+      // 更新UI显示
+      userDisplayName.textContent = appState.user.name;
+      avatar.textContent = appState.user.name.charAt(0);
+      
+      // 隐藏设置模态框，显示应用
+      setupModal.classList.add('hidden');
+      app.classList.remove('hidden');
+      
+      // 初始化图表
+      initWeeklyChart();
+      
+      // 渲染任务和日程
+      renderTasks();
+      renderSchedule();
+      
+      // 保存状态
+      saveState();
+    });
+
+    // 任务复选框事件
+    document.addEventListener('change', (e) => {
+      if (e.target.classList.contains('task-checkbox') && !e.target.disabled) {
+        const taskId = parseInt(e.target.dataset.id);
+        completeTask(taskId);
+      }
+    });
+
+    // 任务操作按钮事件
+    document.addEventListener('click', (e) => {
+      // 恢复任务
+      if (e.target.closest('.task-restore')) {
+        const taskId = parseInt(e.target.closest('.task-restore').dataset.id);
+        restoreTask(taskId);
+      }
+      
+      // 删除任务
+      if (e.target.closest('.task-delete')) {
+        const taskId = parseInt(e.target.closest('.task-delete').dataset.id);
+        editTask(taskId); // 显示编辑模态框，让用户确认删除
+      }
+      
+      // 编辑任务
+      if (e.target.closest('.task-edit')) {
+        const taskId = parseInt(e.target.closest('.task-edit').dataset.id);
+        editTask(taskId);
+      }
+      
+      // 快速添加任务
+      if (e.target.closest('.quick-task-btn')) {
+        const btn = e.target.closest('.quick-task-btn');
+        const taskData = {
+          name: btn.dataset.name,
+          type: btn.dataset.type,
+          exp: btn.dataset.exp,
+          deadline: new Date().toISOString(),
+          description: ''
+        };
+        addTask(taskData);
+      }
+      
+      // 删除日程
+      if (e.target.closest('.delete-schedule')) {
+        const scheduleId = parseInt(e.target.closest('.delete-schedule').dataset.id);
+        deleteSchedule(scheduleId);
+      }
+    });
+
+    // 任务表单提交
+    taskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const taskData = {
+        name: document.getElementById('task-name').value,
+        type: document.getElementById('task-type').value,
+        exp: document.getElementById('task-exp').value,
+        deadline: document.getElementById('task-deadline').value,
+        description: document.getElementById('task-description').value
+      };
+      
+      addTask(taskData);
+    });
+
+    // 编辑任务表单提交
+    editTaskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const taskId = parseInt(document.getElementById('edit-task-id').value);
+      const updatedData = {
+        name: document.getElementById('edit-task-name').value,
+        type: document.getElementById('edit-task-type').value,
+        exp: parseInt(document.getElementById('edit-task-exp').value),
+        deadline: document.getElementById('edit-task-deadline').value,
+        description: document.getElementById('edit-task-description').value
+      };
+      
+      saveEditedTask(taskId, updatedData);
+    });
+
+    // 删除任务确认
+    deleteTaskConfirm.addEventListener('click', () => {
+      const taskId = parseInt(document.getElementById('edit-task-id').value);
+      deleteTask(taskId);
+    });
+
+    // 关闭编辑模态框
+    closeEditModal.addEventListener('click', () => {
+      taskEditModal.classList.remove('flex');
+      taskEditModal.classList.add('hidden');
+    });
+
+    // 添加日程按钮
+    addScheduleBtn.addEventListener('click', () => {
+      addScheduleModal.classList.remove('hidden');
+      addScheduleModal.classList.add('flex');
+      
+      // 设置默认时间为当前时间
+      const now = new Date();
+      const hours = now.getHours().toString().padStart(2, '0');
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      document.getElementById('schedule-time').value = `${hours}:${minutes}`;
+    });
+
+    // 关闭日程模态框
+    closeScheduleModal.addEventListener('click', () => {
+      addScheduleModal.classList.remove('flex');
+      addScheduleModal.classList.add('hidden');
+    });
+
+    // 添加日程表单提交
+    addScheduleForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const scheduleData = {
+        name: document.getElementById('schedule-name').value,
+        time: document.getElementById('schedule-time').value,
+        notes: document.getElementById('schedule-notes').value
+      };
+      
+      addSchedule(scheduleData);
+    });
+
+    // 关闭等级提升模态框
+    levelUpClose.addEventListener('click', () => {
+      levelUpModal.style.display = 'none';
+    });
+
+    // 通知下拉框切换
+    notificationsBtn.addEventListener('click', () => {
+      notificationsDropdown.classList.toggle('hidden');
+    });
+
+    // 点击其他地方关闭通知下拉框
+    document.addEventListener('click', (e) => {
+      if (!notificationsBtn.contains(e.target) && !notificationsDropdown.contains(e.target)) {
+        notificationsDropdown.classList.add('hidden');
+      }
+    });
+
+    // 导航按钮点击效果
+    const navButtons = [
+      document.getElementById('today-btn'),
+      document.getElementById('planning-btn'),
+      document.getElementById('stats-btn')
+    ];
+    
+    navButtons.forEach(btn => {
+      if (btn) {
+        btn.addEventListener('click', () => {
+          navButtons.forEach(b => {
+            b.classList.remove('bg-primary/20', 'text-primary');
+            b.classList.add('hover:bg-gray-700/50');
+          });
+          
+          btn.classList.add('bg-primary/20', 'text-primary');
+          btn.classList.remove('hover:bg-gray-700/50');
+        });
+      }
+    });
+
+    // 初始化
+    updateExpDisplay();
+    
+    // 如果用户已设置，直接显示应用
+    if (appState.user.name) {
+      userDisplayName.textContent = appState.user.name;
+      avatar.textContent = appState.user.name.charAt(0);
+      setupModal.classList.add('hidden');
+      app.classList.remove('hidden');
+      initWeeklyChart();
+      renderTasks();
+      renderSchedule();
+    }
+  </script>
+</body>
+</html>
